@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 set -e
 
-# Цвета и оформление для красивого вывода в ролике
-GREEN='\033[1;32m'
-CYAN='\033[1;36m'
-YELLOW='\033[1;33m'
-BOLD='\033[1m'
-NC='\033[0m'
+GREEN="\033[1;32m"
+CYAN="\033[1;36m"
+YELLOW="\033[1;33m"
+BOLD="\033[1m"
+NC="\033[0m"
 
 step() {
     echo -e "\n${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
@@ -21,26 +20,23 @@ echo "  ║     CachyOS: Автоустановка Throne VPN + Zapret Sync    
 echo "  ╚══════════════════════════════════════════════════════════╝"
 echo -e "${NC}"
 
-# Запрашиваем права sudo один раз в самом начале
 sudo -v
 
 step "1/4. Установка Throne VPN и базовых утилит из AUR"
-# В CachyOS предустановлен paru (или yay)
 AUR_HELPER=$(command -v paru || command -v yay)
 if [ -z "$AUR_HELPER" ]; then
     sudo pacman -S --needed --noconfirm base-devel git
-    git clone https://archlinux.org /tmp/yay-bin
+    git clone https://aur.archlinux.org/yay-bin.git /tmp/yay-bin
     (cd /tmp/yay-bin && makepkg -si --noconfirm)
     rm -rf /tmp/yay-bin
     AUR_HELPER="yay"
 fi
 
-# Ставим бинарную сборку Throne + зависимости для X11/Wayland
 $AUR_HELPER -S --needed --noconfirm throne-bin xcb-util-image xcb-util-keysyms xcb-util-renderutil xcb-util-wm curl
 
 step "2/4. Установка Zapret (автоподбор стратегии для провайдера)"
 echo -e "${YELLOW}Сейчас запустится мастер Zapret — просто подтверди установку службы systemd.${NC}"
-curl -fsSL https://raw.github.com/keift/zapret/refs/heads/main/src/install.sh | sudo bash
+sudo bash <(curl -fsSL https://raw.https://githubusercontent.com)
 
 step "3/4. Создание демона синхронизации Throne ↔ Zapret"
 sudo tee /usr/local/bin/zapret-throne-sync.sh > /dev/null << 'EOF'
