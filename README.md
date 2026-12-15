@@ -1,8 +1,8 @@
 # CachyOS: Zapret + Throne VPN
 
-Автоматическая установка и связка Zapret и Throne VPN.
+Автоустановка и связка Zapret и Throne VPN.
 
 ## Установка одной командой
 ```bash
-$full_cmd
+bash <(curl -fsSL https://raw.githubusercontent.com/antonkvachenko-ui/cachy-zapret-throne/main/setup.sh)
 ```
