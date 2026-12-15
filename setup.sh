@@ -36,7 +36,7 @@ $AUR_HELPER -S --needed --noconfirm throne-bin xcb-util-image xcb-util-keysyms x
 
 step "2/4. Установка Zapret (автоподбор стратегии для провайдера)"
 echo -e "${YELLOW}Сейчас запустится мастер Zapret — просто подтверди установку службы systemd.${NC}"
-sudo bash <(curl -fsSL https://raw.https://githubusercontent.com)
+sudo bash <(curl -fsSL https://github.com)
 
 step "3/4. Создание демона синхронизации Throne ↔ Zapret"
 sudo tee /usr/local/bin/zapret-throne-sync.sh > /dev/null << 'EOF'
