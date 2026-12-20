@@ -16,29 +16,24 @@ step() {
 clear
 echo -e "${BOLD}${CYAN}"
 echo "  ╔══════════════════════════════════════════════════════════╗"
-echo "  ║     CachyOS: Автоустановка Throne VPN + Zapret Sync      ║"
+echo "  ║     CachyOS: Установка Throne VPN + Zapret + Sync        ║"
 echo "  ╚══════════════════════════════════════════════════════════╝"
 echo -e "${NC}"
 
 sudo -v
 
-step "1/4. Установка Throne VPN и базовых утилит из AUR"
+step "1/3. Установка Throne VPN"
+sudo pacman -Sy --needed --noconfirm curl git base-devel
 AUR_HELPER=$(command -v paru || command -v yay)
-if [ -z "$AUR_HELPER" ]; then
-    sudo pacman -S --needed --noconfirm base-devel git
-    git clone https://aur.archlinux.org/yay-bin.git /tmp/yay-bin
-    (cd /tmp/yay-bin && makepkg -si --noconfirm)
-    rm -rf /tmp/yay-bin
-    AUR_HELPER="yay"
-fi
+$AUR_HELPER -S --needed --noconfirm throne-bin xcb-util-image xcb-util-keysyms xcb-util-renderutil xcb-util-wm
 
-$AUR_HELPER -S --needed --noconfirm throne-bin xcb-util-image xcb-util-keysyms xcb-util-renderutil xcb-util-wm curl
+step "2/3. Установка Zapret"
+echo -e "${YELLOW}Скачиваем и запускаем установщик Zapret...${NC}"
+curl -fsSL https://raw.githubusercontent.com/keift/zapret/refs/heads/main/src/install.sh -o /tmp/zapret-install.sh
+sudo bash /tmp/zapret-install.sh
+rm -f /tmp/zapret-install.sh
 
-step "2/4. Установка Zapret (автоподбор стратегии для провайдера)"
-echo -e "${YELLOW}Сейчас запустится мастер Zapret — просто подтверди установку службы systemd.${NC}"
-sudo bash <(curl -fsSL https://raw.githubusercontent.com/keift/zapret/refs/heads/main/src/install.sh)
-
-step "3/4. Создание демона синхронизации Throne ↔ Zapret"
+step "3/3. Установка скрипта синхронизации (Throne ↔ Zapret)"
 sudo tee /usr/local/bin/zapret-throne-sync.sh > /dev/null << 'EOF'
 #!/bin/bash
 VPN_IFACE="throne-tun"
@@ -80,15 +75,9 @@ RestartSec=2
 WantedBy=multi-user.target
 EOF
 
-step "4/4. Активация фоновой службы"
 sudo systemctl daemon-reload
 sudo systemctl enable --now zapret-throne-sync.service
 
 echo -e "\n${GREEN}╔══════════════════════════════════════════════════════════╗${NC}"
-echo -e "${GREEN}║  ВСЁ ГОТОВО! Система настроена полностью автоматически.  ║${NC}"
-echo -e "${GREEN}╠══════════════════════════════════════════════════════════╣${NC}"
-echo -e "${NC}  1. Открой ${BOLD}Throne${NC} из меню приложений."
-echo -e "  2. Вставь ссылку на свою подписку и включи режим ${BOLD}Tun${NC}."
-echo -e "  3. При включении VPN ${BOLD}Zapret${NC} выключится сам, а при"
-echo -e "     отключении VPN — мгновенно вернётся в работу."
+echo -e "${GREEN}║  ВСЁ ГОТОВО! Throne, Zapret и синхронизация установлены. ║${NC}"
 echo -e "${GREEN}╚══════════════════════════════════════════════════════════╝${NC}\n"
