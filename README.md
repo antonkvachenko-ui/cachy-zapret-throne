@@ -2,7 +2,7 @@
 
 Автоустановка и связка Zapret и Throne VPN.
 
-## Установка одной командой
+## Установка одной командой (работает в Fish, Bash и Zsh)
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/antonkvachenko-ui/cachy-zapret-throne/main/setup.sh)
+curl -fsSL https://raw.githubusercontent.com/antonkvachenko-ui/cachy-zapret-throne/main/setup.sh -o /tmp/setup.sh; bash /tmp/setup.sh
 ```
