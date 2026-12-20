@@ -33,6 +33,28 @@ curl -fsSL https://raw.githubusercontent.com/keift/zapret/refs/heads/main/src/in
 sudo bash /tmp/zapret-install.sh
 rm -f /tmp/zapret-install.sh
 
+echo -e "${YELLOW}Применяем рабочую стратегию обхода DPI (YouTube + Discord)...${NC}"
+sudo python3 -c '
+import re
+with open("/opt/zapret/config", "r") as f:
+    cfg = f.read()
+
+new_opt = """NFQWS_OPT="
+--filter-tcp=80 --dpi-desync=fake,multisplit --dpi-desync-split-pos=method+sni --dpi-desync-fooling=md5sig --new
+--filter-tcp=443 --dpi-desync=fake,multisplit --dpi-desync-split-pos=1,sniext+1 --dpi-desync-repeats=6 --dpi-desync-fooling=badseq --dpi-desync-fake-tls=/opt/zapret/files/fake/tls_clienthello_www_google_com.bin --new
+--filter-udp=443 --dpi-desync=fake --dpi-desync-repeats=6 --dpi-desync-fake-quic=/opt/zapret/files/fake/quic_initial_www_google_com.bin --new
+--filter-udp=50000-50099 --filter-l7=discord,stun --dpi-desync=fake --dpi-desync-repeats=6
+""""
+
+cfg = re.sub(r"NFQWS_OPT=".*?"", new_opt, cfg, flags=re.S)
+cfg = re.sub(r"MODE_FILTER=.*", "MODE_FILTER=none", cfg)
+
+with open("/opt/zapret/config", "w") as f:
+    f.write(cfg)
+'
+sudo systemctl restart zapret.service
+
+
 step "3/3. Установка скрипта синхронизации (Throne ↔ Zapret)"
 sudo tee /usr/local/bin/zapret-throne-sync.sh > /dev/null << 'EOF'
 #!/bin/bash
