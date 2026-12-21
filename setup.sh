@@ -41,7 +41,7 @@ with open("/opt/zapret/config", "r") as f:
 
 new_opt = """NFQWS_OPT="
 --filter-tcp=80 --dpi-desync=fake,multisplit --dpi-desync-split-pos=method+sni --dpi-desync-fooling=md5sig --new
---filter-tcp=443 --dpi-desync=fake,multisplit --dpi-desync-split-pos=1,sniext+1 --dpi-desync-repeats=6 --dpi-desync-fooling=badseq --dpi-desync-fake-tls=/opt/zapret/files/fake/tls_clienthello_www_google_com.bin --new
+--filter-tcp=443 --dpi-desync=fake,multidisorder --dpi-desync-split-pos=1,midsld --dpi-desync-repeats=6 --dpi-desync-fooling=badseq --dpi-desync-badseq-increment=10000000 --dpi-desync-fake-tls=/opt/zapret/files/fake/tls_clienthello_www_google_com.bin --new
 --filter-udp=443 --dpi-desync=fake --dpi-desync-repeats=6 --dpi-desync-fake-quic=/opt/zapret/files/fake/quic_initial_www_google_com.bin --new
 --filter-udp=50000-50099 --filter-l7=discord,stun --dpi-desync=fake --dpi-desync-repeats=6
 """"
